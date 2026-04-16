@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المجموعة الشمسية ثلاثية الأبعاد</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;700&family=Outfit:wght@300;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
+                "gsap": "https://unpkg.com/gsap@3.12.5/index.js"
+            }
+        }
+    </script>
+</head>
+
+<body>
+    <div id="canvas-container"></div>
+
+    <div id="loading-hud" class="loading-hud hidden" aria-live="polite">
+        <div class="loading-card">
+            <div class="spinner" aria-hidden="true"></div>
+            <p id="loading-text">جارٍ تحميل المشهد...</p>
+            <div class="loading-bar" aria-hidden="true">
+                <div id="loading-bar-fill" class="loading-bar-fill" style="width:0%"></div>
+            </div>
+            <p id="loading-percent" class="loading-percent">0%</p>
+        </div>
+    </div>
+
+    <div id="ui-layer">
+        <header class="main-header">
+            <div id="user-info" class="user-info hidden">
+                <span id="user-name"></span>
+                <button id="logout-btn" class="logout-btn">خروج</button>
+            </div>
+            <h1>المجموعة الشمسية</h1>
+            <p>رحلة تفاعلية عبر الفضاء</p>
+        </header>
+
+        <style>
+            .user-info {
+                position: absolute;
+                top: 20px;
+                left: 20px;
+                display: flex;
+                align-items: center;
+                gap: 15px;
+                background: rgba(255, 255, 255, 0.1);
+                backdrop-filter: blur(10px);
+                padding: 8px 16px;
+                border-radius: 20px;
+                border: 1px solid rgba(255, 255, 255, 0.2);
+                z-index: 1000;
+            }
+
+            #user-name {
+                color: #fff;
+                font-family: 'Cairo', sans-serif;
+                font-weight: 700;
+            }
+
+            .logout-btn {
+                background: rgba(220, 38, 38, 0.8);
+                color: white;
+                border: none;
+                padding: 5px 12px;
+                border-radius: 12px;
+                cursor: pointer;
+                font-family: 'Cairo', sans-serif;
+                font-size: 0.9rem;
+                transition: all 0.3s ease;
+            }
+
+            .logout-btn:hover {
+                background: rgba(220, 38, 38, 1);
+            }
+        </style>
+
+        <div id="planet-info-card" class="glass-card hidden">
+            <button id="close-info" class="close-btn">&times;</button>
+            <h2 id="planet-name">اسم الكوكب</h2>
+            <div class="planet-details">
+                <p id="planet-desc">وصف الكوكب...</p>
+                <ul class="stats-list">
+                    <li><span>القطر:</span> <span id="planet-diameter">-</span></li>
+                    <li><span id="distance-label">المسافة من الشمس:</span> <span id="planet-distance">-</span></li>
+                    <li><span>مدة السنة:</span> <span id="planet-year">-</span></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="controls-hint">
+            <p>اضغط على الكواكب للاستكشاف | اسحب للدوران | عجلة الماوس للتكبير</p>
+        </div>
+    </div>
+
+    <script type="module" src="js/main.js"></script>
+</body>
+
+</html>

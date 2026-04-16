@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل الدخول - المجموعة الشمسية</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;700&family=Outfit:wght@300;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/login.css">
+</head>
+
+<body>
+    <!-- Interactive Canvas Background -->
+    <canvas id="stars-canvas"></canvas>
+    
+    <!-- Nebula Effects -->
+    <div class="nebula">
+        <div class="nebula-1"></div>
+        <div class="nebula-2"></div>
+    </div>
+
+    <div class="login-container">
+        <div class="login-card glass-card">
+            <header class="login-header">
+                <div class="logo">
+                    <div class="logo-inner">🌍</div>
+                </div>
+                <h1>المجموعة الشمسية</h1>
+                <p>استكشف عجائب الكون</p>
+            </header>
+
+            <form id="login-form">
+                <div class="input-group">
+                    <input type="text" id="username" placeholder=" " required>
+                    <label for="username">اسم الطالب</label>
+                </div>
+
+                <div class="input-group">
+                    <input type="password" id="password" placeholder=" " required>
+                    <label for="password">كلمة المرور</label>
+                </div>
+
+                <div id="error-message" class="error-msg hidden">اسم المستخدم أو كلمة المرور غير صحيحة</div>
+
+                <button type="submit" class="login-btn">
+                    <span class="btn-text">دخول</span>
+                    <div class="spinner"></div>
+                </button>
+            </form>
+            
+            <div class="login-footer">
+                <p>© 2024 المجموعة الشمسية</p>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="js/login.js"></script>
+    <script>
+        // Interactive Stars Background
+        (function() {
+            const canvas = document.getElementById('stars-canvas');
+            const ctx = canvas.getContext('2d');
+            
+            let width, height;
+            let stars = [];
+            let mouse = { x: 0, y: 0, targetX: 0, targetY: 0 };
+            let nebula1, nebula2;
+            
+            function init() {
+                resize();
+                createStars();
+                createNebula();
+                animate();
+            }
+            
+            function resize() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            }
+            
+            function createStars() {
+                stars = [];
+                const starCount = Math.floor((width * height) / 3000);
+                
+                for (let i = 0; i < starCount; i++) {
+                    stars.push({
+                        x: Math.random() * width,
+                        y: Math.random() * height,
+                        radius: Math.random() * 1.5 + 0.5,
+                        baseRadius: 0,
+                        alpha: Math.random() * 0.5 + 0.3,
+                        twinkleSpeed: Math.random() * 0.02 + 0.01,
+                        twinkleOffset: Math.random() * Math.PI * 2,
+                        layer: Math.floor(Math.random() * 3)
+                    });
+                    stars[i].baseRadius = stars[i].radius;
+                }
+            }
+            
+            function createNebula() {
+                nebula1 = { x: width * 0.2, y: height * 0.3, vx: 0.3, vy: 0.2 };
+                nebula2 = { x: width * 0.8, y: height * 0.7, vx: -0.2, vy: -0.3 };
+            }
+            
+            let time = 0;
+            function animate() {
+                time += 0.01;
+                ctx.clearRect(0, 0, width, height);
+                
+                // Draw stars
+                stars.forEach(star => {
+                    const twinkle = Math.sin(time * star.twinkleSpeed * 100 + star.twinkleOffset);
+                    const alpha = star.alpha + twinkle * 0.2;
+                    
+                    // Mouse parallax effect
+                    const dx = (mouse.targetX - width/2) * star.layer * 0.02;
+                    const dy = (mouse.targetY - height/2) * star.layer * 0.02;
+                    
+                    ctx.beginPath();
+                    ctx.arc(star.x - dx, star.y - dy, star.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 255, 255, ${Math.max(0.1, alpha)})`;
+                    ctx.fill();
+                    
+                    // Glow effect for some stars
+                    if (star.layer === 2 && star.radius > 1) {
+                        const gradient = ctx.createRadialGradient(
+                            star.x - dx, star.y - dy, 0,
+                            star.x - dx, star.y - dy, star.radius * 3
+                        );
+                        gradient.addColorStop(0, `rgba(79, 172, 254, ${alpha * 0.3})`);
+                        gradient.addColorStop(1, 'transparent');
+                        ctx.fillStyle = gradient;
+                        ctx.fillRect(star.x - dx - star.radius * 3, star.y - dy - star.radius * 3, star.radius * 6, star.radius * 6);
+                    }
+                });
+                
+                // Draw nebula with mouse interaction
+                drawNebulaBlob(nebula1, 'rgba(99, 102, 241, 0.08)', 400);
+                drawNebulaBlob(nebula2, 'rgba(6, 182, 212, 0.06)', 350);
+                
+                // Smooth mouse following
+                mouse.x += (mouse.targetX - mouse.x) * 0.05;
+                mouse.y += (mouse.targetY - mouse.y) * 0.05;
+                
+                requestAnimationFrame(animate);
+            }
+            
+            function drawNebulaBlob(nebula, color, size) {
+                const offsetX = (mouse.x - width/2) * 0.05;
+                const offsetY = (mouse.y - height/2) * 0.05;
+                
+                const gradient = ctx.createRadialGradient(
+                    nebula.x + offsetX, nebula.y + offsetY, 0,
+                    nebula.x + offsetX, nebula.y + offsetY, size
+                );
+                gradient.addColorStop(0, color);
+                gradient.addColorStop(0.5, color.replace('0.0', '0.03'));
+                gradient.addColorStop(1, 'transparent');
+                
+                ctx.fillStyle = gradient;
+                ctx.beginPath();
+                ctx.arc(nebula.x + offsetX, nebula.y + offsetY, size, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Animate nebula position
+                nebula.x += nebula.vx;
+                nebula.y += nebula.vy;
+                
+                // Bounce off edges
+                if (nebula.x < -100 || nebula.x > width + 100) nebula.vx *= -1;
+                if (nebula.y < -100 || nebula.y > height + 100) nebula.vy *= -1;
+            }
+            
+            // Mouse tracking
+            document.addEventListener('mousemove', (e) => {
+                mouse.targetX = e.clientX;
+                mouse.targetY = e.clientY;
+            });
+            
+            // Touch tracking for mobile
+            document.addEventListener('touchmove', (e) => {
+                if (e.touches.length > 0) {
+                    mouse.targetX = e.touches[0].clientX;
+                    mouse.targetY = e.touches[0].clientY;
+                }
+            });
+            
+            window.addEventListener('resize', () => {
+                resize();
+                createStars();
+            });
+            
+            init();
+        })();
+    </script>
+</body>
+
+</html>
